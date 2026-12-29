@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syntezzo — průvodce zadáním nové tvorby</title>
+<style>
+  :root {
+    --bg: #161311;
+    --panel: #221c19;
+    --panel-2: #2b241f;
+    --line: #3d342c;
+    --text: #f6f0e8;
+    --muted: #b7aa9c;
+    --faint: #8c7f72;
+    --accent: #e07a3d;
+    --accent-2: #f0c9a0;
+    --good: #9cba7a;
+    --paper: #f7f1e7;
+    --ink: #241c17;
+    --shadow: 0 18px 50px rgba(0,0,0,.28);
+    --sans: "Segoe UI", "Avenir Next", "Helvetica Neue", sans-serif;
+    --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(1200px 500px at 10% -10%, rgba(224,122,61,.16), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 16px/1.5 var(--sans);
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  header {
+    display: flex; gap: 16px; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid var(--line);
+    background: rgba(22,19,17,.92); position: sticky; top: 0; z-index: 5;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+  .brand strong { font-family: var(--serif); font-size: 22px; font-weight: 600; }
+  .brand span { color: var(--muted); font-size: 13px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+    color: var(--accent-2); font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .layout { display: grid; grid-template-columns: 230px minmax(0,1fr) minmax(300px, 420px); }
+  nav { border-right: 1px solid var(--line); padding: 18px 12px 28px; }
+  nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  nav button {
+    width: 100%; text-align: left; background: transparent; border: 0; color: var(--muted);
+    border-radius: 10px; padding: 9px 10px; display: grid; grid-template-columns: 22px 1fr; gap: 8px;
+  }
+  nav button[aria-current="step"] { background: var(--panel-2); color: var(--text); }
+  nav button .n { color: var(--faint); font-variant-numeric: tabular-nums; }
+  nav button small { display: block; color: var(--faint); font-size: 12px; }
+  main { padding: 28px 28px 80px; max-width: 760px; }
+  .kicker { color: var(--accent); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0 0 12px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 32px; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 62ch; }
+  .step { display: none; }
+  .step.active { display: block; }
+  .grid { display: grid; gap: 14px; }
+  .grid.two { grid-template-columns: 1fr 1fr; }
+  label.field { display: grid; gap: 6px; }
+  label.field span { font-size: 13px; color: var(--accent-2); }
+  label.field em { font-style: normal; color: var(--faint); font-weight: 400; }
+  input[type="text"], input[type="url"], input[type="date"], select, textarea {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 12px; outline: none;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .help { color: var(--faint); font-size: 13px; margin: 0; }
+  .callout, .rule, .warn, .ok {
+    border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; border: 1px solid var(--line);
+  }
+  .callout { background: var(--panel); }
+  .rule { background: #2a2118; border-color: #6a4b32; }
+  .warn { background: #2d2416; border-color: #8a6a2e; color: #f3e2bc; }
+  .ok { background: #1d2618; border-color: #3e5a32; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+  .tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; }
+  .tag.fact { background: #243044; color: #c9d7ee; }
+  .tag.proposal { background: #3a2a1d; color: #f0c9a0; }
+  .tag.unknown { background: #2c2824; color: #c8b8a8; }
+  .choices { display: grid; gap: 8px; }
+  .choice {
+    display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .choice strong { display: block; }
+  .choice small { color: var(--muted); }
+  .nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .btn {
+    border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    padding: 10px 16px;
+  }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #1a100c; font-weight: 650; }
+  .btn.ghost { background: transparent; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  aside { border-left: 1px solid var(--line); background: #100e0c; padding: 18px; min-width: 0; }
+  .paper {
+    background: var(--paper); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow);
+    padding: 22px 20px 28px; min-height: 70vh;
+  }
+  .paper h3 { font-family: var(--serif); font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+  .paper .meta { color: #6d5d51; font-size: 13px; margin-bottom: 14px; }
+  .paper h4 { font-family: var(--serif); font-size: 18px; margin: 16px 0 6px; }
+  .paper p, .paper li { font-family: var(--serif); font-size: 15.5px; line-height: 1.45; }
+  .paper ul { margin: 6px 0 0; padding-left: 18px; }
+  .paper .empty { color: #8a7768; }
+  .meter { height: 8px; background: #3a322c; border-radius: 99px; overflow: hidden; margin: 8px 0 14px; }
+  .meter span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stat { background: var(--panel); border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+  .stat b { color: var(--text); font-weight: 650; }
+  .error { color: #ffb4a8; font-size: 13px; margin: 4px 0 0; }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { border-right: 0; border-bottom: 1px solid var(--line); }
+    nav ol { grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); overflow-x: auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+    .grid.two { grid-template-columns: 1fr; }
+    h1 { font-size: 32px; }
+    main { padding: 22px 16px 64px; }
+  }
+  @media print {
+    body { background: white; color: black; }
+    header, nav, main, .stats, .meter { display: none !important; }
+    .layout, aside, .paper { display: block; background: white; color: black; box-shadow: none; border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <strong>Syntezzo</strong>
+      <span>Průvodce zadáním nové tvorby</span>
+    </div>
+    <div class="header-actions">
+      <span class="pill" id="statusPill">draft</span>
+      <button class="btn ghost" type="button" id="exampleBtn">Načíst ukázku</button>
+      <button class="btn ghost" type="button" id="resetBtn">Vymazat</button>
+      <button class="btn" type="button" id="copyBtn">Kopírovat zadání</button>
+      <button class="btn primary" type="button" id="downloadBtn">Stáhnout</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav aria-label="Kroky průvodce">
+      <ol id="stepNav"></ol>
+    </nav>
+    <main>
+      <form id="brief" autocomplete="off">
+        <section class="step active" data-step="0">
+          <p class="kicker">Krok 0 · Jak průvodce funguje</p>
+          <h1>Nejdřív zadání, potom tvorba.</h1>
+          <p class="lead">Průvodce složí pracovní zadání pro nové dílo Syntezza: jednu knihu, jeden pilot skladby, nebo později celé album. Výsledkem je draft. Není to právní stanovisko, schválení ani pokyn k výrobě.</p>
+          <div class="rule">
+            <strong>Fakt projektu.</strong> Výchozí dramaturgie je jedna kniha = jedno album. Veřejný výstup musí projít lidskou kontrolou textu, češtiny, práv, označení AI a metadat. Pilot jedné skladby předchází albu.
+            <div class="tags"><span class="tag fact">fakt projektu</span></div>
+          </div>
+          <div class="callout">
+            <strong>Jak číst značky.</strong>
+            <div class="tags">
+              <span class="tag fact">fakt projektu</span>
+              <span class="tag proposal">rozhodnutí / návrh</span>
+              <span class="tag unknown">neznámé</span>
+            </div>
+            <p class="help">Prázdné pole zůstane neznámé. Průvodce chybějící údaj nedomýšlí. Rozpracovaný text zůstává jen v tomto prohlížeči.</p>
+          </div>
+          <div class="warn">Průvodce nespouští generování obrazu, zvuku ani videa, placené služby, publikaci, distribuci, kampaň ani kontakt třetích stran.</div>
+        </section>
+
+        <section class="step" data-step="1">
+          <p class="kicker">Krok 1 · Rámec</p>
+          <h2>Co má vzniknout a pro koho.</h2>
+          <p class="lead">Pojmenuj dílo tak, aby zadání šlo vést jako samostatný pracovní balíček. Úspěch poslouchej nejdřív jako hudbu, ne jako omluvu školním obsahem.</p>
+          <div class="grid">
+            <div class="grid two">
+              <label class="field"><span>Pracovní ID <em>povinné, např. kytice-polednice-001</em></span>
+                <input name="work_id" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="kytice-polednice-001">
+              </label>
+              <label class="field"><span>Pracovní název zadání</span>
+                <input name="working_title" placeholder="Kytice — pilot Polednice">
+              </label>
+            </div>
+            <div class="grid two">
+              <label class="field"><span>Autor předlohy</span><input name="author" placeholder="Karel Jaromír Erben"></label>
+              <label class="field"><span>Kniha</span><input name="book" placeholder="Kytice"></label>
+            </div>
+            <label class="field"><span>Proč právě tahle kniha teď</span>
+              <textarea name="why_this_book" placeholder="Jedna věta: umělecký důvod a důvod ověřit produkci právě na ní."></textarea>
+            </label>
+            <div class="grid two">
+              <label class="field"><span>Zamýšlené užití</span>
+                <select name="intended_use">
+                  <option value="internal_pilot">Interní pilot jedné skladby</option>
+                  <option value="internal_album_plan">Interní plán alba, bez vydání</option>
+                  <option value="public_release">Veřejné vydání — jen jako cíl, není povolené tímto dokumentem</option>
+                  <option value="school">Školní užití — jen jako cíl, vyžaduje novou kontrolu</option>
+                </select>
+              </label>
+              <label class="field"><span>Publikum</span>
+                <input name="audience" placeholder="Posluchač, který dílo nezná; ne „všichni maturanti“">
+              </label>
+            </div>
+            <label class="field"><span>Kdy hudba obstojí sama</span>
+              <textarea name="success_music" placeholder="Co má posluchač cítit nebo udržet, i když se nepřipravuje na zkoušku."></textarea>
+            </label>
+            <label class="field"><span>Čemu zadání výslovně není</span>
+              <textarea name="non_goals" placeholder="Např. není oficiální maturitní příprava, není imitace básníka ani žijícího rappera."></textarea>
+            </label>
+            <p class="help">Školní seznamy se liší. Projekt se nemá tvářit jako oficiální maturitní příprava. To je pravidlo komunikace, ne zjištění o konkrétní škole.</p>
+          </div>
+        </section>
+
+        <section class="step" data-step="2">
+          <p class="kicker">Krok 2 · Edice</p>
+          <h2>Jedna kniha nestačí. Musí být jedna edice.</h2>
+          <p class="lead">Volný autor neznamená volnou edici, scan, obálku ani nahrávku. Dokud není citace a důkaz, stav práv zůstává unknown.</p>
+          <div class="grid">
+            <label class="field"><span>Bibliografická citace zdrojové edice</span>
+              <textarea name="edition_citation" placeholder="Autor. Název. Místo: vydavatel, rok. Případně svazek a strany."></textarea>
+            </label>
+            <div class="grid two">
+              <label class="field"><span>URL zdroje</span><input type="url" name="edition_url" placeholder="https://"></label>
+              <label class="field"><span>Datum nahlédnutí</span><input type="date" name="edition_access_date"></label>
+            </div>
+            <label class="field"><span>Stav práv k této edici</span>
+              <select name="edition_rights">
+                <option value="unknown">unknown — důkaz chybí</option>
+                <option value="claimed_free">tvrzení o volném užití — vyžaduje důkaz, není ověřený fakt</option>
+                <option value="licensed">licence — jen s doloženým rozsahem</option>
+                <option value="restricted">omezené užití</option>
+                <option value="blocked">blocked — dál se nepostupuje</option>
+              </select>
+            </label>
+            <label class="field"><span>Důkaz <em>povinný, jakmile stav není unknown</em></span>
+              <textarea name="edition_evidence" placeholder="Kde je podmínka užití, kdo ji četl a co přesně povoluje. Bez odkazu nebo soukromé reference sem nepiš „volné“."></textarea>
+            </label>
+            <div class="warn" id="rightsWarn" hidden>Stav práv jiný než unknown bez konkrétního důkazu průvodce nepřijme. Katalogový štítek ani obecný článek nejsou licence.</div>
+          </div>
+        </section>
+
+        <section class="step" data-step="3">
+          <p class="kicker">Krok 3 · Text</p>
+          <h2>Odděl originál, přepis, výslovnost a režii.</h2>
+          <p class="lead">Věrná edice drží schválené znění a pořadí. Krácení, opakování, remix a vlastní doplňky musí být viditelně označené. Výslovnost se do zobrazeného textu nepromítá.</p>
+          <div class="grid">
+            <label class="field"><span>Rozsah pasáže pro pilot</span>
+              <textarea name="passage" placeholder="Od kterého verše po který. U sbírky název básně. Celé album tady neslibuj."></textarea>
+            </label>
+            <div class="grid two">
+              <label class="field"><span>Stav textu</span>
+                <select name="text_status">
+                  <option value="not_selected">pasáž ještě není vybraná</option>
+                  <option value="working_transcription">pracovní přepis, není schválené znění</option>
+                  <option value="proposed">navržené znění čeká na člověka</option>
+                  <option value="approved">schválené znění — jen pokud už existuje lidský zápis</option>
+                </select>
+              </label>
+              <label class="field"><span>Typ edice skladby</span>
+                <select name="edition_type">
+                  <option value="faithful">věrná edice</option>
+                  <option value="marked_adaptation">označená adaptace / remix</option>
+                </select>
+              </label>
+            </div>
+            <label class="field"><span>Co se smí změnit <em>povinné u adaptace</em></span>
+              <textarea name="adaptation_note" placeholder="U věrné edice: nic ve znění a pořadí. U adaptace: vyjmenuj krácení, opakování, nové refrény a ad-liby."></textarea>
+            </label>
+            <div class="callout">
+              <strong>Vrstvy, které zadání založí, ale nesloučí.</strong>
+              <p class="help" id="pathsHelp"></p>
+              <div class="tags"><span class="tag fact">fakt projektu</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" data-step="4">
+          <p class="kicker">Krok 4 · Dramaturgie</p>
+          <h2>Karta skladby, ne obecný prompt.</h2>
+          <p class="lead">Hudba má nést význam pasáže. Návrh hudebního světa zůstane návrhem, dokud ho nezkoušíte na stejné pasáži a neměníte víc proměnných najednou.</p>
+          <div class="grid">
+            <label class="field"><span>Význam této části</span><textarea name="meaning" placeholder="Co má posluchač pochopit nebo cítit."></textarea></label>
+            <div class="grid two">
+              <label class="field"><span>Kdo promlouvá</span><input name="perspective" placeholder="vypravěč, postava, sbor"></label>
+              <label class="field"><span>Emoční pohyb</span><input name="emotion" placeholder="od ticha k panice, ne „epické“"></label>
+            </div>
+            <div class="grid two">
+              <label class="field"><span>Rytmus a hustota textu</span><input name="rhythm" placeholder="kde je hustý verš, kde pauza"></label>
+              <label class="field"><span>Návaznost</span><input name="continuity" placeholder="na co skladba navazuje a co otevírá"></label>
+            </div>
+            <label class="field"><span>Instrumentace a ticho</span>
+              <textarea name="instruments" placeholder="Které zvuky nesou význam a kde má hudba ustoupit slovu."></textarea>
+            </label>
+            <label class="field"><span>Návrh hudebního světa</span>
+              <input name="musical_world" placeholder="např. temný hip-hop, organické perkuse — označeno jako návrh">
+            </label>
+          </div>
+        </section>
+
+        <section class="step" data-step="5">
+          <p class="kicker">Krok 5 · Hlas a hudba</p>
+          <h2>Nejdřív čistý hlas. Identita je kandidát.</h2>
+          <p class="lead">Syntezzo je virtuální osobnost, ne digitální podoba básníka ani žijícího interpreta. SYNTEZZO_CORE_v1 je pracovní označení, ne uzamčený hlas. Lidský vodicí rap aktuální pravidla pilotu nepovolují.</p>
+          <div class="grid">
+            <div class="choices" role="radiogroup" aria-label="Hlasová cesta">
+              <label class="choice"><input type="radio" name="voice_path" value="text_first" checked><span><strong>Text → syntetická řeč → střih do beatu</strong><small>Výchozí cesta pro pilot. Kontroluje se přesnost slov, čeština, rytmus a stabilita identity.</small></span></label>
+              <label class="choice"><input type="radio" name="voice_path" value="text_to_music"><span><strong>Text → hudba se zpěvem nebo rapem</strong><small>Jen srovnávací varianta stejné pasáže. Nejde o schválenou produkční cestu.</small></span></label>
+              <label class="choice"><input type="radio" name="voice_path" value="human_guide_not_approved"><span><strong>Lidský vodicí výkon</strong><small>V tomto zadání zůstává zakázaný. Lze ho jen pojmenovat jako budoucí otázku, ne jako postup.</small></span></label>
+            </div>
+            <div class="warn" id="voiceWarn" hidden>Lidský vodicí výkon není součástí schválené cesty. Zadání ho smí zapsat jen jako otevřenou otázku, ne jako zvolenou výrobu.</div>
+            <div class="grid two">
+              <label class="field"><span>Označení hlasu</span><input name="voice_identity" value="SYNTEZZO_CORE_v1"></label>
+              <label class="field"><span>Poskytovatel <em>nech prázdné, pokud není ověřený</em></span><input name="voice_provider" placeholder="unknown"></label>
+            </div>
+            <div class="grid two">
+              <label class="field"><span>Model</span><input name="voice_model" placeholder="unknown"></label>
+              <label class="field"><span>ID hlasu</span><input name="voice_id" placeholder="jen pokud už existuje; neveřejné nahrávky sem nepatří"></label>
+            </div>
+            <label class="field"><span>Věta o původu hlasu</span>
+              <textarea name="disclosure">Jsem virtuální interpret. Můj hlas vzniká pomocí AI; výběr textů, dramaturgii a finální podobu řídí lidé.</textarea>
+            </label>
+            <p class="help">Větu uprav podle skutečného procesu. Když lidský podíl chybí, netvrď ho. Když existuje režie nebo redakce, nezastírej je.</p>
+            <label class="field"><span>Hudební zadání podkladu</span>
+              <textarea name="music_brief" placeholder="Co má beat nést. Bez názvů konkrétních žijících interpretů jako vzoru k napodobení."></textarea>
+            </label>
+            <label class="field"><span>Samply, smyčky, beaty</span>
+              <textarea name="samples_note" placeholder="Dokud není samostatné povolení, piš: neověřeno, v pilotu nepoužít cizí samply."></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="step" data-step="6">
+          <p class="kicker">Krok 6 · Práva a doprovod</p>
+          <h2>Každá složka má vlastní řádek.</h2>
+          <p class="lead">Povolení k textu nepokrývá hlas, hudbu, obálku, písmo, video ani distribuci. Doprovodný podcast a web jsou součást díla, ne náhrada za slabou skladbu.</p>
+          <div class="grid" id="rightsGrid"></div>
+          <div class="grid" style="margin-top:14px">
+            <label class="field"><span>Poznámka k právům</span>
+              <textarea name="rights_notes" placeholder="Jen doložené výjimky. Jinak nech složky na unknown."></textarea>
+            </label>
+            <div class="grid two">
+              <label class="field"><span>Podcast</span>
+                <select name="podcast_intent">
+                  <option value="with_album">patří k albu, po pilotu skladby</option>
+                  <option value="later">až později</option>
+                  <option value="out_of_scope">mimo toto zadání</option>
+                </select>
+              </label>
+              <label class="field"><span>Web a školní materiály</span>
+                <select name="companion_intent">
+                  <option value="later">pozdější vrstva, není v pilotu</option>
+                  <option value="with_pilot">vysvětlivky už k pilotu</option>
+                  <option value="out_of_scope">mimo toto zadání</option>
+                </select>
+              </label>
+            </div>
+            <label class="field"><span>Lidské podíly, které už teď platí</span>
+              <textarea name="human_credits" placeholder="Např. dramaturgie a redakce zadání. Nevymýšlej role, které nikdo nedělá."></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="step" data-step="7">
+          <p class="kicker">Krok 7 · Brány</p>
+          <h2>Kdo kontroluje a co se ještě nesmí.</h2>
+          <p class="lead">Jména nech prázdná, dokud člověk roli nepřijme. Prázdné jméno znamená, že brána není obsazená, ne že kontrola odpadá.</p>
+          <div class="grid">
+            <div class="grid two">
+              <label class="field"><span>Literární kontrola</span><input name="reviewer_literary" placeholder="jméno, nebo prázdné"></label>
+              <label class="field"><span>Čeština a výslovnost</span><input name="reviewer_language" placeholder="jméno, nebo prázdné"></label>
+              <label class="field"><span>Práva</span><input name="reviewer_rights" placeholder="jméno, nebo prázdné"></label>
+              <label class="field"><span>Technická a hudební kontrola</span><input name="reviewer_technical" placeholder="jméno, nebo prázdné"></label>
+            </div>
+            <label class="field"><span>Konečné rozhodnutí o pokračování</span>
+              <input name="reviewer_final" placeholder="člověk, který smí říct, že se jde dál">
+            </label>
+            <label class="field"><span>Rozsah nejbližšího pilotu</span>
+              <textarea name="pilot_scope" placeholder="Jedna pasáž, jeden hlasový postup, žádné veřejné vydání."></textarea>
+            </label>
+            <label class="field"><span>Otevřené otázky</span>
+              <textarea name="open_questions" placeholder="Jedna otázka na řádek. Rozpočet, nástroj, edice, schválení pasáže."></textarea>
+            </label>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="ack_not_legal"><span><strong>Beru na vědomí, že to není právní stanovisko.</strong><small>Volný text neznamená volnou edici, nahrávku, obálku ani distribuci.</small></span></label>
+              <label class="choice"><input type="checkbox" name="ack_not_approval"><span><strong>Tento dokument nikoho neschvaluje.</strong><small>Schválení zapisuje člověk: datum, rozsah a odkaz na kontrolovaný artefakt.</small></span></label>
+              <label class="choice"><input type="checkbox" name="ack_no_generation"><span><strong>Zadání nespouští výrobu.</strong><small>Obraz, zvuk, video, placené API, publikace, distribuce a kampaň čekají na výslovný souhlas s konkrétní akcí.</small></span></label>
+              <label class="choice"><input type="checkbox" name="ack_layers"><span><strong>Vrstvy textu zůstanou oddělené.</strong><small>Originál, technický přepis, výslovnost, režie a výstup se neslučují do jednoho souboru.</small></span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" data-step="8">
+          <p class="kicker">Krok 8 · Výstup</p>
+          <h2>Zadání je draft, dokud ho člověk nepřevezme.</h2>
+          <p class="lead" id="finalLead"></p>
+          <div id="finalBoxes"></div>
+          <div class="nav-row">
+            <button class="btn" type="button" id="backLast">Zpět</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" type="button" id="copyLast">Kopírovat Markdown</button>
+              <button class="btn" type="button" id="yamlBtn">Stáhnout YAML</button>
+              <button class="btn primary" type="button" id="mdBtn">Stáhnout Markdown</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="nav-row" id="stepNavRow">
+          <button class="btn ghost" type="button" id="prevBtn">Zpět</button>
+          <button class="btn primary" type="button" id="nextBtn">Pokračovat</button>
+        </div>
+        <p class="error" id="formError" hidden></p>
+      </form>
+    </main>
+    <aside>
+      <div class="stats" aria-live="polite">
+        <div class="stat">Úplnost <b id="statScore">0/0</b></div>
+        <div class="stat">Neznámé <b id="statUnknown">0</b></div>
+        <div class="stat">Brány <b id="statAcks">0/4</b></div>
+      </div>
+      <div class="meter" aria-hidden="true"><span id="meter" style="width:0%"></span></div>
+      <div class="paper" id="paper"></div>
+    </aside>
+  </div>
+</div>
+<script>
+const STEPS = [
+  ["Jak začít", "pravidla a meze"],
+  ["Rámec", "dílo a publikum"],
+  ["Edice", "zdroj a práva textu"],
+  ["Text", "vrstvy a rozsah"],
+  ["Dramaturgie", "karta skladby"],
+  ["Hlas a hudba", "cesta výroby"],
+  ["Práva a doprovod", "složky a podcast"],
+  ["Brány", "lidé a zákazy"],
+  ["Zadání", "náhled a export"]
+];
+const RIGHTS = [
+  ["text_edition", "Text a konkrétní edice", "unknown"],
+  ["transcription", "Technický přepis", "unknown"],
+  ["voice", "Hlas a poskytovatel", "unknown"],
+  ["music", "Hudba / instrumentál", "unknown"],
+  ["samples", "Samply a smyčky", "unknown"],
+  ["artwork", "Obálka a grafika", "out_of_scope"],
+  ["fonts", "Písma", "out_of_scope"],
+  ["video", "Video", "out_of_scope"],
+  ["metadata", "Metadata", "unknown"],
+  ["distribution", "Distribuce", "out_of_scope"]
+];
+const USE = {
+  internal_pilot: "interní pilot jedné skladby",
+  internal_album_plan: "interní plán alba, bez vydání",
+  public_release: "veřejné vydání jako cíl — tímto dokumentem nepovolené",
+  school: "školní užití jako cíl — vyžaduje novou kontrolu"
+};
+const RIGHTS_LABEL = {
+  unknown: "unknown",
+  claimed_free: "tvrzení o volném užití, neověřené",
+  licensed: "licence tvrzená, vyžaduje důkaz",
+  restricted: "omezené",
+  blocked: "blocked",
+  out_of_scope: "mimo rozsah",
+  evidence_attached: "důkaz uveden v poznámce — pořád k lidské kontrole"
+};
+const TEXT_STATUS = {
+  not_selected: "pasáž není vybraná",
+  working_transcription: "pracovní přepis, není schválené znění",
+  proposed: "návrh čeká na člověka",
+  approved: "v zadání označené jako schválené — platí jen s lidským záznamem mimo tento průvodce"
+};
+const ACKS = ["ack_not_legal", "ack_not_approval", "ack_no_generation", "ack_layers"];
+const REQUIRED = [
+  ["work_id", "Pracovní ID"],
+  ["working_title", "Pracovní název"],
+  ["author", "Autor předlohy"],
+  ["book", "Kniha"],
+  ["why_this_book", "Důvod výběru knihy"],
+  ["audience", "Publikum"],
+  ["success_music", "Kritérium, kdy hudba obstojí sama"],
+  ["passage", "Rozsah pilotní pasáže"],
+  ["meaning", "Dramaturgický význam pasáže"],
+  ["perspective", "Perspektiva promluvy"],
+  ["emotion", "Emoční pohyb"],
+  ["pilot_scope", "Rozsah nejbližšího pilotu"],
+  ["disclosure", "Věta o původu hlasu"]
+];
+const form = document.querySelector("#brief");
+let step = 0;
+
+function field(name) {
+  const nodes = form.querySelectorAll(`[name="${name}"]`);
+  if (!nodes.length) return "";
+  const first = nodes[0];
+  if (first.type === "checkbox") return first.checked;
+  if (first.type === "radio") return form.querySelector(`input[name="${name}"]:checked`)?.value || "";
+  return String(first.value || "").trim();
+}
+function setField(name, value) {
+  const nodes = form.querySelectorAll(`[name="${name}"]`);
+  if (!nodes.length) return;
+  const first = nodes[0];
+  if (first.type === "checkbox") first.checked = Boolean(value);
+  else if (first.type === "radio") {
+    nodes.forEach((node) => { node.checked = node.value === value; });
+  } else first.value = value ?? "";
+}
+function rightsGrid() {
+  document.querySelector("#rightsGrid").innerHTML = RIGHTS.map(([id, label]) => `
+    <label class="field"><span>${label}</span>
+      <select name="rights_${id}">
+        <option value="unknown">v rozsahu · unknown</option>
+        <option value="out_of_scope">mimo tento pilot</option>
+        <option value="evidence_attached">důkaz je v poznámce — není to schválení</option>
+        <option value="blocked">blocked</option>
+      </select>
+    </label>`).join("");
+  RIGHTS.forEach(([id, , def]) => { setField(`rights_${id}`, def === "out_of_scope" ? "out_of_scope" : "unknown"); });
+}
+function workId() {
+  const id = field("work_id");
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ? id : "";
+}
+function paths() {
+  const id = workId() || "<work-id>";
+  return {
+    original: `projects/${id}/text/original.txt`,
+    technical: `projects/${id}/text/technical.txt`,
+    pronunciation: `projects/${id}/text/pronunciation.yml`,
+    direction: `projects/${id}/direction/track-card.yml`,
+    rights: `projects/${id}/rights/ledger.yml`,
+    approval: `projects/${id}/approval/editorial.yml`,
+    metadata: `projects/${id}/metadata/release.yml`
+  };
+}
+function model() {
+  const p = paths();
+  const unknowns = [];
+  const decisions = [];
+  const facts = [
+    "Jedna kniha = jedno album. Pilot jedné skladby předchází výrobě alba.",
+    "Syntezzo je virtuální interpret, ne podoba konkrétního básníka ani žijícího umělce.",
+    "Věrná edice nemění schválené znění ani pořadí. Výslovnost nepatří do zobrazeného originálu.",
+    "SYNTEZZO_CORE_v1 je kandidátní označení, ne potvrzený hlas.",
+    "Lidský vodicí výkon a klonování hlasu nejsou schválená cesta tohoto zadání.",
+    "Veřejná distribuce, monetizace, kampaň a kontakt třetích stran nejsou tímto dokumentem povolené."
+  ];
+  REQUIRED.forEach(([name, label]) => { if (!field(name)) unknowns.push(label); });
+  if (field("work_id") && !workId()) unknowns.push("Pracovní ID není ve tvaru mala-pismena-a-pomlcky");
+  const editionType = field("edition_type");
+  if (editionType === "marked_adaptation") {
+    if (!field("adaptation_note")) unknowns.push("Popis označených změn adaptace");
+    else decisions.push("Adaptace je povolená jen v rozsahu zapsaných a viditelně označených změn.");
+  } else decisions.push("Skladba se vede jako věrná edice: beze změny znění a pořadí.");
+  if (!field("edition_citation")) unknowns.push("Bibliografická citace edice");
+  if (!field("edition_url")) unknowns.push("URL zdrojové edice");
+  const rights = field("edition_rights");
+  if (rights !== "unknown" && !field("edition_evidence")) unknowns.push("Důkaz k tvrzenému stavu práv edice");
+  if (rights === "unknown") unknowns.push("Ověřený stav práv zdrojové edice");
+  const voice = field("voice_path");
+  if (voice === "text_first") decisions.push("Hlasová cesta pilotu: text-first, syntetická řeč a střih do beatu.");
+  if (voice === "text_to_music") decisions.push("Návrh srovnání: text-to-music na stejné pasáži. Není to schválená hlavní cesta.");
+  if (voice === "human_guide_not_approved") unknowns.push("Lidský vodicí výkon byl zvolen, ale pravidla ho zakazují — vrať cestu na text-first");
+  ["reviewer_literary", "reviewer_language", "reviewer_rights", "reviewer_technical", "reviewer_final"].forEach((name, i) => {
+    const labels = ["Literární kontrolor", "Kontrola češtiny", "Kontrola práv", "Technická kontrola", "Konečné rozhodnutí"];
+    if (!field(name)) unknowns.push(labels[i] + " není obsazený");
+  });
+  if (field("text_status") !== "approved") unknowns.push("Lidsky schválené znění pasáže");
+  else decisions.push("Zadání tvrdí schválené znění. Platí teprve se samostatným lidským záznamem, ne tímto průvodcem.");
+  const components = RIGHTS.map(([cid, label]) => ({ id: cid, label, status: field(`rights_${cid}`) || "unknown" }));
+  components.forEach((c) => {
+    if (c.status === "unknown") unknowns.push(`Práva: ${c.label}`);
+    if (c.status === "evidence_attached" && !field("rights_notes")) unknowns.push(`Důkaz u složky ${c.label}`);
+  });
+  if (field("musical_world")) decisions.push(`Hudební svět „${field("musical_world")}“ je návrh, ne hotová produkce.`);
+  field("open_questions").split(/\n+/).map((s) => s.trim()).filter(Boolean).forEach((q) => unknowns.push("Otevřená otázka: " + q));
+  const acks = Object.fromEntries(ACKS.map((name) => [name, field(name) === true]));
+  const ackCount = Object.values(acks).filter(Boolean).length;
+  const done = REQUIRED.filter(([name]) => field(name)).length;
+  return {
+    id: workId() || field("work_id") || "neuvedeno",
+    p, unknowns, decisions, facts, components, acks, ackCount,
+    score: `${done}/${REQUIRED.length}`,
+    ratio: REQUIRED.length ? done / REQUIRED.length : 0
+  };
+}
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "\u0026amp;")
+    .replace(/</g, "\u0026lt;")
+    .replace(/>/g, "\u0026gt;");
+}
+function yamlQuote(s) {
+  return `"${String(s ?? "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ")}"`;
+}
+function markdown(m) {
+  const d = (name) => field(name) || "unknown";
+  const lines = [];
+  lines.push(`# Projektové zadání: ${d("working_title")}`);
+  lines.push("");
+  lines.push("**Stav:** draft  ");
+  lines.push(`**Účel:** ${USE[field("intended_use")] || field("intended_use")}  `);
+  lines.push("**Účinek dokumentu:** pracovní zadání. Není právní stanovisko, není schválení a nespouští výrobu, publikaci ani distribuci.");
+  lines.push("");
+  lines.push("## Jak číst");
+  lines.push("- **Fakt projektu** — pravidlo Syntezza. Tento průvodce ho nemění.");
+  lines.push("- **Rozhodnutí** — volba zapsaná zde. Než ji člověk převezme, je to návrh.");
+  lines.push("- **Neznámé** — prázdné nebo výslovně unknown. Není doplněné odhadem.");
+  lines.push("");
+  lines.push("## 1. Rámec");
+  lines.push(`- Pracovní ID: \`${m.id}\``);
+  lines.push(`- Autor předlohy: ${d("author")}`);
+  lines.push(`- Kniha / album: ${d("book")}`);
+  lines.push(`- Proč teď: ${d("why_this_book")}`);
+  lines.push(`- Publikum: ${d("audience")}`);
+  lines.push(`- Hudba obstojí, když: ${d("success_music")}`);
+  lines.push(`- Zadání není: ${d("non_goals")}`);
+  lines.push("");
+  lines.push("## 2. Zdrojová edice");
+  lines.push(`- Citace: ${d("edition_citation")}`);
+  lines.push(`- URL: ${d("edition_url")}`);
+  lines.push(`- Datum nahlédnutí: ${d("edition_access_date")}`);
+  lines.push(`- Stav práv edice: ${RIGHTS_LABEL[field("edition_rights")] || "unknown"}`);
+  lines.push(`- Důkaz: ${d("edition_evidence")}`);
+  lines.push("- Fakt projektu: volný autor neznamená volnou edici, scan, obálku, hudbu ani nahrávku.");
+  lines.push("");
+  lines.push("## 3. Text");
+  lines.push(`- Pasáž pilotu: ${d("passage")}`);
+  lines.push(`- Stav textu: ${TEXT_STATUS[field("text_status")] || "unknown"}`);
+  lines.push(`- Typ: ${field("edition_type") === "marked_adaptation" ? "označená adaptace" : "věrná edice"}`);
+  lines.push(`- Změny: ${d("adaptation_note")}`);
+  lines.push("- Oddělené vrstvy:");
+  Object.values(m.p).forEach((path) => lines.push(`  - \`${path}\``));
+  lines.push("");
+  lines.push("## 4. Dramaturgická karta");
+  ["meaning", "perspective", "emotion", "rhythm", "continuity", "instruments"].forEach((name) => {
+    const labels = { meaning: "Význam", perspective: "Perspektiva", emotion: "Emoční pohyb", rhythm: "Rytmus", continuity: "Návaznost", instruments: "Instrumentace a ticho" };
+    lines.push(`- ${labels[name]}: ${d(name)}`);
+  });
+  lines.push(`- Hudební svět (návrh): ${d("musical_world")}`);
+  lines.push("");
+  lines.push("## 5. Hlas a hudba");
+  const voiceLabel = { text_first: "text-first", text_to_music: "srovnání text-to-music", human_guide_not_approved: "NEPLATNÁ VOLBA — lidský vodicí výkon není schválen" };
+  lines.push(`- Cesta: ${voiceLabel[field("voice_path")] || "unknown"}`);
+  lines.push(`- Identita: ${d("voice_identity")} (kandidát, ne uzamčený hlas)`);
+  lines.push(`- Poskytovatel / model / ID: ${d("voice_provider")} / ${d("voice_model")} / ${d("voice_id")}`);
+  lines.push(`- Přiznání: ${d("disclosure")}`);
+  lines.push(`- Hudební zadání: ${d("music_brief")}`);
+  lines.push(`- Samply: ${d("samples_note")}`);
+  lines.push("- Zákaz: nenapodobovat konkrétního žijícího interpreta ani jeho hlas.");
+  lines.push("");
+  lines.push("## 6. Složky práv");
+  m.components.forEach((c) => lines.push(`- ${c.label}: ${RIGHTS_LABEL[c.status] || c.status}`));
+  lines.push(`- Poznámka: ${d("rights_notes")}`);
+  lines.push(`- Podcast: ${d("podcast_intent")}`);
+  lines.push(`- Web a škola: ${d("companion_intent")}`);
+  lines.push(`- Lidské podíly: ${d("human_credits")}`);
+  lines.push("");
+  lines.push("## 7. Schvalovací brány");
+  lines.push(`- Literární kontrola: ${d("reviewer_literary")}`);
+  lines.push(`- Čeština a výslovnost: ${d("reviewer_language")}`);
+  lines.push(`- Práva: ${d("reviewer_rights")}`);
+  lines.push(`- Technická kontrola: ${d("reviewer_technical")}`);
+  lines.push(`- Konečné rozhodnutí: ${d("reviewer_final")}`);
+  lines.push(`- Nejbližší pilot: ${d("pilot_scope")}`);
+  lines.push("- Stav brány: blocked, dokud člověk nezapíše datum, rozsah a kontrolovaný artefakt.");
+  lines.push("");
+  lines.push("## 8. Fakta projektu, která zadání nemění");
+  m.facts.forEach((f) => lines.push(`- ${f}`));
+  lines.push("");
+  lines.push("## 9. Rozhodnutí zapsaná v průvodci");
+  (m.decisions.length ? m.decisions : ["Zatím jen výchozí pravidla, bez dalšího kreativního rozhodnutí."]).forEach((f) => lines.push(`- ${f}`));
+  lines.push("");
+  lines.push("## 10. Neznámé");
+  (m.unknowns.length ? m.unknowns : ["Žádné prázdné povinné pole. Dynamické podmínky nástrojů se přesto ověřují znovu před použitím."]).forEach((f) => lines.push(`- ${f}`));
+  lines.push("");
+  lines.push("## 11. Co se tímto zadáním nesmí");
+  lines.push("- Generovat obraz, zvuk nebo video.");
+  lines.push("- Volat placené API nebo jinou nákladovou službu.");
+  lines.push("- Importovat nebo exportovat osobní a hlasová data do veřejného repozitáře.");
+  lines.push("- Publikovat, distribuovat, monetizovat, spustit kampaň nebo kontaktovat třetí stranu.");
+  lines.push("");
+  lines.push("## Potvrzení limitů");
+  lines.push(`- Právní stanovisko: ${m.acks.ack_not_legal ? "beru na vědomí, že jím dokument není" : "nepotvrzeno"}`);
+  lines.push(`- Schválení: ${m.acks.ack_not_approval ? "dokument sám neschvaluje" : "nepotvrzeno"}`);
+  lines.push(`- Výroba: ${m.acks.ack_no_generation ? "nespouští se" : "nepotvrzeno"}`);
+  lines.push(`- Oddělení vrstev: ${m.acks.ack_layers ? "potvrzeno jako pravidlo práce" : "nepotvrzeno"}`);
+  lines.push("");
+  lines.push(`Úplnost povinných polí v průvodci: ${m.score}. Dokument zůstává draft.`);
+  return lines.join("\n");
+}
+function yaml(m) {
+  const q = yamlQuote;
+  const rows = m.components.map((c) => `  - id: ${c.id}\n    title: ${q(c.label)}\n    rights_status: ${c.status}`).join("\n");
+  return [
+    "schema_version: 1",
+    "document_type: project_brief",
+    "status: draft",
+    "legal_advice: false",
+    "approval_status: blocked",
+    "authorizes_generation: false",
+    "authorizes_release: false",
+    `work_id: ${q(m.id)}`,
+    `title: ${q(field("working_title"))}`,
+    `author: ${q(field("author"))}`,
+    `book: ${q(field("book"))}`,
+    `intended_use: ${q(field("intended_use"))}`,
+    `audience: ${q(field("audience"))}`,
+    `why_this_book: ${q(field("why_this_book"))}`,
+    `success_music: ${q(field("success_music"))}`,
+    `non_goals: ${q(field("non_goals"))}`,
+    "source:",
+    `  citation: ${q(field("edition_citation"))}`,
+    `  url: ${q(field("edition_url"))}`,
+    `  access_date: ${q(field("edition_access_date"))}`,
+    `  edition_rights_status: ${q(field("edition_rights"))}`,
+    `  evidence: ${q(field("edition_evidence"))}`,
+    "text:",
+    `  passage: ${q(field("passage"))}`,
+    `  status: ${q(field("text_status"))}`,
+    `  edition_type: ${q(field("edition_type"))}`,
+    `  adaptation_note: ${q(field("adaptation_note"))}`,
+    `  original_path: ${q(m.p.original)}`,
+    `  technical_path: ${q(m.p.technical)}`,
+    `  pronunciation_path: ${q(m.p.pronunciation)}`,
+    `  direction_path: ${q(m.p.direction)}`,
+    "dramaturgy:",
+    `  meaning: ${q(field("meaning"))}`,
+    `  perspective: ${q(field("perspective"))}`,
+    `  emotion: ${q(field("emotion"))}`,
+    `  rhythm: ${q(field("rhythm"))}`,
+    `  continuity: ${q(field("continuity"))}`,
+    `  instruments: ${q(field("instruments"))}`,
+    `  musical_world_proposal: ${q(field("musical_world"))}`,
+    "voice:",
+    `  path: ${q(field("voice_path"))}`,
+    `  identity_version: ${q(field("voice_identity"))}`,
+    "  identity_locked: false",
+    "  human_guide: prohibited",
+    "  human_voice_clone: prohibited",
+    `  provider: ${q(field("voice_provider") || "unknown")}`,
+    `  model: ${q(field("voice_model") || "unknown")}`,
+    `  voice_id: ${q(field("voice_id") || "unknown")}`,
+    `  disclosure: ${q(field("disclosure"))}`,
+    "music:",
+    `  brief: ${q(field("music_brief"))}`,
+    `  samples_note: ${q(field("samples_note"))}`,
+    "components:",
+    rows,
+    `rights_notes: ${q(field("rights_notes"))}`,
+    `podcast_intent: ${q(field("podcast_intent"))}`,
+    `companion_intent: ${q(field("companion_intent"))}`,
+    `human_credits: ${q(field("human_credits"))}`,
+    "reviewers:",
+    `  literary: ${q(field("reviewer_literary") || "unknown")}`,
+    `  language: ${q(field("reviewer_language") || "unknown")}`,
+    `  rights: ${q(field("reviewer_rights") || "unknown")}`,
+    `  technical: ${q(field("reviewer_technical") || "unknown")}`,
+    `  final: ${q(field("reviewer_final") || "unknown")}`,
+    `pilot_scope: ${q(field("pilot_scope"))}`,
+    "unknowns:",
+    ...(m.unknowns.length ? m.unknowns.map((u) => `  - ${q(u)}`) : ["  []"]),
+    "acknowledgements:",
+    `  not_legal_advice: ${m.acks.ack_not_legal}`,
+    `  not_an_approval: ${m.acks.ack_not_approval}`,
+    `  no_generation: ${m.acks.ack_no_generation}`,
+    `  separate_layers: ${m.acks.ack_layers}`
+  ].join("\n") + "\n";
+}
+function renderPaper(m) {
+  const previewUnknowns = m.unknowns.slice(0, 6);
+  document.querySelector("#paper").innerHTML = `
+    <h3>${esc(field("working_title") || "Nové zadání")}</h3>
+    <div class="meta">${esc(field("author") || "autor unknown")} · ${esc(field("book") || "kniha unknown")}<br>${esc(USE[field("intended_use")] || "")}</div>
+    <p>${esc(field("why_this_book") || "Důvod výběru je pořád neznámý.")}</p>
+    <h4>Pilot</h4>
+    <p>${esc(field("passage") || "Pasáž není vybraná.")}</p>
+    <h4>Rozhodnutí</h4>
+    <ul>${(m.decisions.length ? m.decisions : ["Zatím jen pravidla projektu."]).slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <h4>Neznámé</h4>
+    <ul>${(previewUnknowns.length ? previewUnknowns : ["Povinná pole jsou vyplněná."]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${m.unknowns.length > 6 ? `<p class="empty">A dalších ${m.unknowns.length - 6} v exportu.</p>` : ""}
+    <h4>Meze</h4>
+    <p>Draft. Bez výroby, bez vydání, bez právního závěru.</p>`;
+  document.querySelector("#statScore").textContent = m.score;
+  document.querySelector("#statUnknown").textContent = String(m.unknowns.length);
+  document.querySelector("#statAcks").textContent = `${m.ackCount}/4`;
+  document.querySelector("#meter").style.width = `${Math.round(m.ratio * 100)}%`;
+  document.querySelector("#statusPill").textContent = m.ackCount === 4 ? "draft · meze potvrzené" : "draft";
+  document.querySelector("#pathsHelp").textContent = Object.values(m.p).join(" · ");
+  document.querySelector("#rightsWarn").hidden = !(field("edition_rights") !== "unknown" && !field("edition_evidence"));
+  document.querySelector("#voiceWarn").hidden = field("voice_path") !== "human_guide_not_approved";
+  const final = document.querySelector("#finalLead");
+  if (final) {
+    final.textContent = m.ackCount === 4
+      ? "Limity jsou potvrzené. Zadání pořád čeká na člověka a na doplnění neznámých. Export je pracovní podklad."
+      : "Před exportem, který chceš brát vážně, potvrď čtyři limity v předchozím kroku. Stáhnout neúplný draft lze i teď.";
+  }
+  const boxes = document.querySelector("#finalBoxes");
+  if (boxes) {
+    boxes.innerHTML = `
+      <div class="${m.unknowns.length ? "warn" : "ok"}"><strong>${m.unknowns.length ? m.unknowns.length + " neznámých" : "Povinná pole jsou vyplněná."}</strong><br>Neznámé patří do zadání. Nejsou chyba exportu.</div>
+      <div class="callout" style="margin-top:10px"><strong>Další krok po tomto dokumentu.</strong><p class="help">Člověk vybere edici a pasáž, doplní ledger práv a teprve potom smí zvlášť schválit konkrétní generování. Tento soubor sám o sobě nic nespouští.</p></div>`;
+  }
+}
+function show(n) {
+  step = Math.max(0, Math.min(STEPS.length - 1, n));
+  document.querySelectorAll(".step").forEach((el) => el.classList.toggle("active", Number(el.dataset.step) === step));
+  document.querySelectorAll("#stepNav button").forEach((btn, i) => btn.setAttribute("aria-current", i === step ? "step" : "false"));
+  document.querySelector("#stepNavRow").hidden = step === STEPS.length - 1;
+  document.querySelector("#prevBtn").disabled = step === 0;
+  document.querySelector("#nextBtn").textContent = step === STEPS.length - 2 ? "Sestavit zadání" : "Pokračovat";
+  renderPaper(model());
+  window.scrollTo(0, 0);
+}
+function validate() {
+  const err = document.querySelector("#formError");
+  err.hidden = true;
+  if (step === 1 && field("work_id") && !workId()) {
+    err.hidden = false;
+    err.textContent = "Pracovní ID smí obsahovat jen malá písmena, číslice a pomlčky.";
+    return false;
+  }
+  if (step === 2 && field("edition_rights") !== "unknown" && !field("edition_evidence")) {
+    err.hidden = false;
+    err.textContent = "Bez důkazu nech stav práv na unknown. Průvodce tvrzení o licenci nedoplní.";
+    return false;
+  }
+  if (step === 5 && field("voice_path") === "human_guide_not_approved") {
+    err.hidden = false;
+    err.textContent = "Lidský vodicí výkon nelze zapsat jako cestu výroby. Vyber text-first, nebo srovnání text-to-music.";
+    return false;
+  }
+  return true;
+}
+function persist() {
+  const data = {};
+  form.querySelectorAll("[name]").forEach((el) => {
+    if (el.type === "radio") { if (el.checked) data[el.name] = el.value; return; }
+    data[el.name] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  localStorage.setItem("syntezzo-brief-v1", JSON.stringify({ step, data }));
+}
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("syntezzo-brief-v1") || "null");
+    if (!saved?.data) return;
+    Object.entries(saved.data).forEach(([k, v]) => setField(k, v));
+    step = saved.step || 0;
+  } catch (_) { /* rozbitý lokální draft se ignoruje */ }
+}
+function download(filename, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (_) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+}
+function loadExample() {
+  const sample = {
+    work_id: "kytice-polednice-001",
+    working_title: "Kytice — pilot Polednice",
+    author: "Karel Jaromír Erben",
+    book: "Kytice",
+    why_this_book: "Návrh: krátká balada dovolí ověřit jednu skladbu dřív než celé album. Není to rozhodnutí, že Kytice je další vydání.",
+    audience: "Posluchač, který baladu nemusí znát ze školy.",
+    intended_use: "internal_pilot",
+    success_music: "Napětí vydrží i bez vysvětlení děje. Slova zůstanou srozumitelná bez titulků.",
+    non_goals: "Není oficiální maturitní příprava, není imitace Erbena ani současného rappera, není veřejné vydání.",
+    edition_citation: "",
+    edition_url: "",
+    edition_rights: "unknown",
+    edition_evidence: "",
+    passage: "Návrh rozsahu: celá báseň Polednice, pokud se vejde do jednoho pilotu. Přesné znění edice není vybrané.",
+    text_status: "not_selected",
+    edition_type: "faithful",
+    adaptation_note: "Žádné krácení, opakování ani ad-liby, dokud někdo výslovně neotevře označenou adaptaci.",
+    meaning: "Návrh: domov se mění v hrozbu, když matka opustí dítě.",
+    perspective: "vypravěč, s blížící se přítomností polednice",
+    emotion: "z domácího spěchu do dusna a ticha",
+    rhythm: "hustší verše ve spěchu, pauza před vstupem polednice",
+    continuity: "pilot je samostatný; na album Kytice nenavazuje, dokud nevznikne tracklist",
+    instruments: "Návrh: suché perkuse, jedna vysoká linka, hudba ustoupí v posledním obrazu.",
+    musical_world: "temný hip-hop s akustickým dechem — návrh, ne reference na konkrétního umělce",
+    voice_path: "text_first",
+    voice_identity: "SYNTEZZO_CORE_v1",
+    voice_provider: "",
+    voice_model: "",
+    voice_id: "",
+    disclosure: "Jsem virtuální interpret. Můj hlas vzniká pomocí AI; výběr textů, dramaturgii a finální podobu řídí lidé.",
+    music_brief: "Instrumentál má nést dusno poledne, ne obecný hororový soundtrack.",
+    samples_note: "Cizí samply se v pilotu nepoužijí, dokud nemají samostatné povolení.",
+    podcast_intent: "with_album",
+    companion_intent: "later",
+    human_credits: "Zatím jen příprava zadání. Režie, mix a literární kontrola nejsou obsazené.",
+    rights_notes: "",
+    reviewer_literary: "",
+    reviewer_language: "",
+    reviewer_rights: "",
+    reviewer_technical: "",
+    reviewer_final: "",
+    pilot_scope: "Jedna pasáž, cesta text-first, bez veřejné distribuce a bez placeného generování, dokud k němu nebude samostatný souhlas.",
+    open_questions: "Která konkrétní edice Kytice se smí použít?\nKdo schválí pracovní přepis?\nJaký je strop ceny případného pozdějšího generování?"
+  };
+  Object.entries(sample).forEach(([k, v]) => setField(k, v));
+  RIGHTS.forEach(([id, , def]) => setField(`rights_${id}`, def === "out_of_scope" ? "out_of_scope" : "unknown"));
+  ACKS.forEach((name) => setField(name, false));
+  persist();
+  show(1);
+}
+function bootNav() {
+  document.querySelector("#stepNav").innerHTML = STEPS.map(([title, sub], i) =>
+    `<li><button type="button" data-goto="${i}"><span class="n">${i}</span><span>${title}<small>${sub}</small></span></button></li>`).join("");
+  document.querySelector("#stepNav").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (!validate() && Number(btn.dataset.goto) > step) return;
+    persist();
+    show(Number(btn.dataset.goto));
+  });
+}
+function currentMd() { return markdown(model()); }
+rightsGrid();
+bootNav();
+restore();
+form.addEventListener("input", () => { persist(); renderPaper(model()); });
+document.querySelector("#nextBtn").addEventListener("click", () => { if (!validate()) return; persist(); show(step + 1); });
+document.querySelector("#prevBtn").addEventListener("click", () => { persist(); show(step - 1); });
+document.querySelector("#backLast").addEventListener("click", () => show(7));
+document.querySelector("#exampleBtn").addEventListener("click", loadExample);
+document.querySelector("#resetBtn").addEventListener("click", () => {
+  if (!confirm("Vymazat rozpracované zadání v tomto prohlížeči?")) return;
+  localStorage.removeItem("syntezzo-brief-v1");
+  form.reset();
+  rightsGrid();
+  setField("voice_identity", "SYNTEZZO_CORE_v1");
+  setField("voice_path", "text_first");
+  setField("disclosure", "Jsem virtuální interpret. Můj hlas vzniká pomocí AI; výběr textů, dramaturgii a finální podobu řídí lidé.");
+  show(0);
+});
+document.querySelector("#copyBtn").addEventListener("click", () => copyText(currentMd()));
+document.querySelector("#copyLast").addEventListener("click", () => copyText(currentMd()));
+document.querySelector("#downloadBtn").addEventListener("click", () => download(`${workId() || "zadani"}-zadani.md`, currentMd(), "text/markdown"));
+document.querySelector("#mdBtn").addEventListener("click", () => download(`${workId() || "zadani"}-zadani.md`, currentMd(), "text/markdown"));
+document.querySelector("#yamlBtn").addEventListener("click", () => download(`${workId() || "zadani"}-zadani.yml`, yaml(model()), "application/yaml"));
+show(step);
+</script>
+</body>
+</html>
